@@ -155,12 +155,14 @@ window.addEventListener("mouseup", (event) => {
     dragObj = null;
 });
 
-const slidingTileList = []
+const slidingTileList = [];
 class SlidingTile {
     constructor(tile, startX, startY, targetX, targetY, slideDuration) {
         this.tile = tile;
         this.startX = startX; this.startY = startY; //all coords in Vw/Vh
         this.targetX = targetX; this.targetY = targetY;
+        this.tile.style.left = `${targetX}vw`; this.tile.style.top = `${targetY}vh`;
+        this.tile.style.translate = `${startX - targetX}vw ${startY - targetY}vh`;
         this.slideFrame = 1; this.slideDuration = slideDuration; //in frames
         slidingTileList.push(this);
         Object.seal(this);
@@ -170,15 +172,14 @@ class SlidingTile {
 function processSlidingTiles() { //called by the ticking function
     if (slidingTileList.length === 0) return;
     //console.log(`current frame: ${sTile.slideFrame}, slide duration: ${sTile.slideDuration}`);
-    for (i = slidingTileList.length - 1; i >= 0; i--) {
+    for (let i = slidingTileList.length - 1; i >= 0; i--) {
         let sTile = slidingTileList[i];
-        sTile.tile.style.left = `${sTile.startX + sTile.slideFrame * (sTile.targetX - sTile.startX) / sTile.slideDuration}vw`;
-        sTile.tile.style.top = `${sTile.startY + sTile.slideFrame * (sTile.targetY - sTile.startY) / sTile.slideDuration}vh`;
+        sTile.tile.style.translate = 
+            `${(sTile.startX + sTile.slideFrame * (sTile.targetX - sTile.startX) / sTile.slideDuration) - sTile.targetX}vw
+             ${(sTile.startY + sTile.slideFrame * (sTile.targetY - sTile.startY) / sTile.slideDuration) - sTile.targetY}vh`;
         sTile.slideFrame++;
-        if (sTile.slideFrame == sTile.slideDuration + 1) {
-            sTile.tile.style.left = `${sTile.targetX}vw`;
-            sTile.tile.style.top = `${sTile.targetY}vh`;
-            sTile = null;
+        if (sTile.slideFrame > sTile.slideDuration) {
+            sTile.tile.style.translate ='0vw 0vh';
             slidingTileList.splice(i, 1);
         }
     }
