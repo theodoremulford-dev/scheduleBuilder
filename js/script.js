@@ -2,6 +2,11 @@ document.querySelectorAll('.slot').forEach(slot => {
     slot.dataset.dragSnapTarget="true";
     slot.dataset.slotFull="false";
 });
+
+window.setInterval(() => { //ticking function
+    processSlidingTiles();
+}, 16);
+
 const allSnapCoords = []; //[[x,y,slotElem]...]
 const draggableAreaDiv = document.getElementById("window");
 const draggableAreaRect = draggableAreaDiv.getBoundingClientRect();
@@ -33,8 +38,8 @@ function getGlobalOffsetLeftVw(obj) {
     return convPxToVw(objRect.left);
 }
 
-function convPxToVw(pxVal) { return 100 * pxVal / window.innerWidth; }
-function convPxToVh(pxVal) { return 100 * pxVal / window.innerHeight; }
+function convPxToVw(pxVal) { return (100 * pxVal) / window.innerWidth; }
+function convPxToVh(pxVal) { return (100 * pxVal) / window.innerHeight; }
 function convVwToPx(VwVal) { return (vw * window.innerWidth) / 100; }
 function convVhToPx(VhVal) { return (vh * window.innerHeight) / 100; }
 
@@ -80,11 +85,13 @@ window.addEventListener("mouseup", (event) => {
     const allSnapCoords = [];
     const allSnapTargets = document.querySelectorAll('[data-drag-snap-target="true"]');
     allSnapTargets.forEach(slotElem => {
-        const slotRect = slotElem.getBoundingClientRect()
+        const elemStyles = window.getComputedStyle(slotElem);
+        const rightBorderWidth = parseFloat(elemStyles.borderRightWidth);
+        const slotRect = slotElem.getBoundingClientRect();
         const slotLeftVw = convPxToVw(slotRect.left);
         const slotTopVh = convPxToVh(slotRect.top);
-        const slotWidthVw = convPxToVw(slotRect.width);
-        if (slotElem.dataset.slotCount !== undefined) { //maybe change this to remove the array creation (check for snap on with each iteration instead of creating the array and then checking for snaps)
+        const slotWidthVw = convPxToVw(slotRect.width) + convPxToVh(rightBorderWidth) / 2;
+        if (slotElem.dataset.slotCount !== undefined) {
             for (let i = 0; i < slotElem.dataset.slotCount; i++) {
                 allSnapCoords.push([
                     slotLeftVw+ i * (slotWidthVw / slotElem.dataset.slotCount),
@@ -97,10 +104,10 @@ window.addEventListener("mouseup", (event) => {
         }
     });
 
-    let originSlot = null;
+    let originSlotCoords = null;
     for (const snapCoordSet of allSnapCoords) {
         if (Math.abs(snapCoordSet[0] - dragObjStartLeftVw) < .25 && Math.abs(snapCoordSet[1] - dragObjStartTopVh) < .5) {
-            originSlot = snapCoordSet[2];
+            originSlotCoords = snapCoordSet;
             break;
         }
     }
@@ -117,19 +124,24 @@ window.addEventListener("mouseup", (event) => {
             dragObj.style.top = `${snapCoordSet[1] - getGlobalOffsetTopVh(dragObj)}vh`;
             snapped = true;
             
-            const landingSlot = allSnapTargets[i];
+            const landingSlotCoords = allSnapCoords[i];
             const objAtDestination = Array.from(document.querySelectorAll('.draggable')).find(elem => {
                     if (elem === dragObj) return false;
                     const elemRect = elem.getBoundingClientRect();
                     return Math.abs(convPxToVw(elemRect.left) - allSnapCoords[i][0]) < .25 && Math.abs(convPxToVh(elemRect.top) - allSnapCoords[i][1]) < .5;
             });
-            if (objAtDestination) { //maybe make this movement smooth idk tho 
-                objAtDestination.style.left = `${dragObjStartLeftVw - getGlobalOffsetLeftVw(objAtDestination)}vw`;
-                objAtDestination.style.top = `${dragObjStartTopVh - getGlobalOffsetTopVh(objAtDestination)}vh`;
-            } else if (originSlot && originSlot !== landingSlot) {
-                originSlot.dataset.slotFull="false";
+            if (objAtDestination) {
+                objAtDestinationRect = objAtDestination.getBoundingClientRect() 
+                new SlidingTile(
+                    objAtDestination, 
+                    convPxToVw(objAtDestinationRect.left), convPxToVh(objAtDestinationRect.top), 
+                    dragObjStartLeftVw - getGlobalOffsetLeftVw(objAtDestination), dragObjStartTopVh - getGlobalOffsetTopVh(objAtDestination), 
+                    20
+                );
+            } else if (originSlotCoords[2] && originSlotCoords !== landingSlotCoords) { //originSlotCoords[2] is the slot element
+                originSlotCoords[2].dataset.slotFull="false";
             }
-            landingSlot.dataset.slotFull = "true";
+            landingSlotCoords[2].dataset.slotFull = "true";
             break;
         }
     }
@@ -142,3 +154,32 @@ window.addEventListener("mouseup", (event) => {
     dragObj.style.zIndex = "";
     dragObj = null;
 });
+
+const slidingTileList = []
+class SlidingTile {
+    constructor(tile, startX, startY, targetX, targetY, slideDuration) {
+        this.tile = tile;
+        this.startX = startX; this.startY = startY; //all coords in Vw/Vh
+        this.targetX = targetX; this.targetY = targetY;
+        this.slideFrame = 1; this.slideDuration = slideDuration; //in frames
+        slidingTileList.push(this);
+        Object.seal(this);
+    }
+}
+
+function processSlidingTiles() { //called by the ticking function
+    if (slidingTileList.length === 0) return;
+    //console.log(`current frame: ${sTile.slideFrame}, slide duration: ${sTile.slideDuration}`);
+    for (i = slidingTileList.length - 1; i >= 0; i--) {
+        let sTile = slidingTileList[i];
+        sTile.tile.style.left = `${sTile.startX + sTile.slideFrame * (sTile.targetX - sTile.startX) / sTile.slideDuration}vw`;
+        sTile.tile.style.top = `${sTile.startY + sTile.slideFrame * (sTile.targetY - sTile.startY) / sTile.slideDuration}vh`;
+        sTile.slideFrame++;
+        if (sTile.slideFrame == sTile.slideDuration + 1) {
+            sTile.tile.style.left = `${sTile.targetX}vw`;
+            sTile.tile.style.top = `${sTile.targetY}vh`;
+            sTile = null;
+            slidingTileList.splice(i, 1);
+        }
+    }
+}
