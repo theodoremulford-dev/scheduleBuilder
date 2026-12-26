@@ -1,0 +1,149 @@
+:root {
+    --topBarHeight: 10vh;
+    --leftBarWidth: 10vw;
+
+    color-scheme: light dark;
+    --textColor: light-dark(black, #f5f5f5);
+    --navBarColor: light-dark(white, #151515);
+    --navBarShadow: light-dark(rgba(0, 0, 0, 0.15), rgba(245, 245, 245, .15));
+    --windowBackgroundColor: light-dark(rgb(228, 228, 228), #181818);
+    --workspaceBackgroundColor: light-dark(white, #1e1e1e);
+    --slotBorderColor: light-dark(rgb(221, 221, 233), #8d8d9b);
+    --slotBackgroundColor: light-dark(rgba(228,228,228,.05), #30303000);
+}
+
+body {
+    margin: 0;
+    font-family: Trebuchet MS, sans-serif;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+h2 {
+    font-family: Trebuchet MS, sans-serif;
+    font-size: 2em;
+    color: var(--textColor);
+}
+
+h3 {
+    font-family: Trebuchet MS, sans-serif;
+    font-size: 1.6em;
+    color: var(--textColor);
+}
+
+#window {
+    width: 100vw;
+    height: 100vh;
+}
+
+.centeredText {
+    position:absolute; 
+    left: 50%; 
+    transform: translateX(-50%);
+    white-space: nowrap;
+}
+
+#topBar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    background-color: var(--navBarColor);
+    width: 100vw;
+    height: var(--topBarHeight);
+    z-index: 2;
+    box-shadow: 0 .5vh 1vh -.5vh var(--navBarShadow);
+}
+
+#leftBar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    background-color: var(--navBarColor);
+    width: var(--leftBarWidth);
+    height: 100vh;
+    z-index: 1;
+    box-shadow: 0 .25vw 1vw -.5vw var(--navBarShadow);
+    clip-path: inset(var(--topBarHeight) -2vw 0 0);
+}
+
+#background {
+    position: absolute;
+    top: var(--topBarHeight);
+    left: var(--leftBarWidth);
+    background-color: var(--windowBackgroundColor);
+    width: calc(100vw - var(--leftBarWidth));
+    height: calc(100vh - var(--topBarHeight));
+    z-index: 0;
+}
+
+#workspace {
+    position: absolute;
+    top: 2.8vh;
+    left: 1.6vw;
+    background-color: var(--workspaceBackgroundColor);
+    width: calc(65vw - var(--leftBarWidth) - 1.6vw);
+    height: calc(100vh - var(--topBarHeight) - 2.6vw);
+    z-index: 3;
+    border-radius: 12px;
+}
+
+.slot {
+    border-radius: 1vw;
+    border-style: solid;
+    border-width: .225vw;
+    border-color: var(--slotBorderColor);
+    background-color: var(--slotBackgroundColor);
+}
+
+.scheduleSlot {
+    position: absolute;
+    width: 12.2vw;
+    height: 12vh;
+}
+
+#classSearchBox {
+    position: absolute;
+    top: 2.8vh;
+    left: 56.4vw;
+    background-color: var(--workspaceBackgroundColor);
+    width: calc(100vw - var(--leftBarWidth) - 56.4vw - 1.4vw);
+    height: calc(100vh - var(--topBarHeight) - 2.6vw);
+    z-index: 3;
+    border-radius: 12px;
+}
+
+#bench {
+    position: relative;
+    width: 50.6vw;
+    height: 20vh;
+    left: 1.4vw;
+    top: 62.69vh; /* nice */
+}
+
+#benchSlot {
+    position: absolute; 
+    top: 7vh;
+    width: 100%;
+    height: 12vh;
+}
+
+.draggable {
+    cursor: move;
+    cursor: grab;
+}
+
+.draggable:active {
+    cursor: grabbing;
+}
+
+.dragTest {
+    position: absolute;
+    width: 12.2vw;
+    height: 12vh;
+    border-radius: 1vw;
+    border-style: solid;
+    border-width: .225vw;
+    border-color: var(--textColor);
+    background-color: var(--navBarColor);
+    z-index: 6;
+}
