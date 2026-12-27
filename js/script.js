@@ -171,7 +171,6 @@ class SlidingTile {
 
 function processSlidingTiles() { //called by the ticking function
     if (slidingTileList.length === 0) return;
-    //console.log(`current frame: ${sTile.slideFrame}, slide duration: ${sTile.slideDuration}`);
     for (let i = slidingTileList.length - 1; i >= 0; i--) {
         let sTile = slidingTileList[i];
         sTile.tile.style.translate = 
