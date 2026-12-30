@@ -40,8 +40,8 @@ function getGlobalOffsetLeftVw(obj) {
 
 function convPxToVw(pxVal) { return (100 * pxVal) / window.innerWidth; }
 function convPxToVh(pxVal) { return (100 * pxVal) / window.innerHeight; }
-function convVwToPx(VwVal) { return (vw * window.innerWidth) / 100; }
-function convVhToPx(VhVal) { return (vh * window.innerHeight) / 100; }
+function convVwToPx(vwVal) { return (vwVal * window.innerWidth) / 100; }
+function convVhToPx(vhVal) { return (vhVal * window.innerHeight) / 100; }
 
 window.addEventListener('mousemove', (event) => {
     if (!dragging) return;
